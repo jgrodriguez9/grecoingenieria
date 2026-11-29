@@ -6,6 +6,8 @@ import ServiceCard from '../components/ServiceCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import FAQ from '../components/FAQ.astro';
 import CTABand from '../components/CTABand.astro';
+import LogoMarquee from '../components/LogoMarquee.astro';
+import { topServices as quoteServices } from '../data/services';
 import { img } from '../lib/images';
 import { faqSchema } from '../lib/schema';
 import { topServices } from '../data/services';
@@ -21,14 +23,18 @@ const P = paths[lang];
 const es = lang === 'es';
 
 const rooms = 439 + 368 + 304 + 150 + 55;
+const nProjects = Math.floor(projects.length / 5) * 5;
 const stats = [
-  { n: `${yearsExperience()}`, l: es ? `años de experiencia (desde ${company.foundingYear})` : `years in business (since ${company.foundingYear})` },
-  { n: `${Math.floor(projects.length / 5) * 5}+`, l: es ? 'proyectos documentados' : 'documented projects' },
-  { n: `${rooms.toLocaleString(es ? 'es-MX' : 'en-US')}+`, l: es ? 'habitaciones de hotel intervenidas' : 'hotel rooms renovated' },
-  { n: '3', l: es ? 'países: México, República Dominicana y Jamaica' : 'countries: Mexico, Dominican Republic and Jamaica' },
+  { v: yearsExperience(), n: `${yearsExperience()}`, suffix: '', l: es ? `años de experiencia, desde ${company.foundingYear}` : `years in business, since ${company.foundingYear}` },
+  { v: nProjects, n: `${nProjects}`, suffix: '+', l: es ? 'proyectos en hoteles, residencias y comercios' : 'projects in hotels, homes and commercial spaces' },
+  { v: rooms, n: rooms.toLocaleString(es ? 'es-MX' : 'en-US'), suffix: '+', l: es ? 'habitaciones de hotel intervenidas' : 'hotel rooms renovated' },
+  { v: 3, n: '3', suffix: '', l: es ? 'países: México, República Dominicana y Jamaica' : 'countries: Mexico, Dominican Republic and Jamaica' },
 ];
+const heroPoints = es
+  ? ['Proyecto y obra en un solo contrato', 'Hoteles Fairmont, Hilton, Hyatt y más', 'Trabajo en hoteles en operación', 'Cotización por WhatsApp']
+  : ['Design and build under one contract', 'Fairmont, Hilton, Hyatt hotels and more', 'Work in operating hotels', 'Quotes on WhatsApp'];
+const HERO = 'hero-ingeniero-mep-hotel-de-lujo';
 
-const brands = ['Fairmont', 'Hilton', 'Hyatt Ziva', 'JW Marriott', 'Palladium', 'Dreams', 'Secrets', 'Temptation', 'Desire', 'Royal Hideaway', 'Royal Solaris', 'Bahía Príncipe'];
 
 const why = es
   ? [
@@ -58,42 +64,54 @@ const faqs = es
       { q: 'Do you only design or also build?', a: 'Both. We can deliver construction documents and estimates only, installation only, or the full package with site management.' },
     ];
 
-const title = es ? 'Instalaciones electromecánicas en Cancún y Los Cabos | Greco' : 'MEP Contractor in Cancun & Los Cabos | Greco';
+const title = es ? 'Instalaciones electromecánicas para hoteles | Greco Ingeniería' : 'MEP Contractor for Hotels & Developments | Greco';
 const description = es
   ? 'Proyecto y ejecución de instalaciones eléctricas, hidráulicas, sanitarias, gas y contra incendio para hoteles y desarrollos en Cancún, Riviera Maya y Los Cabos.'
   : 'Electrical, plumbing, drainage, gas and fire protection design and installation for hotels and developments in Cancun, the Riviera Maya and Los Cabos.';
 ---
 <Base lang={lang} title={title} description={description} alternates={{ es: '/', en: '/en/' }} schema={[faqSchema(faqs)]}>
-  <section class="relative overflow-hidden bg-navy-900 text-white">
-    <Image src={img('hotel-resort-alberca-riviera-maya')} alt="" class="absolute inset-0 h-full w-full object-cover opacity-40" widths={[640, 1024, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
-    <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-900/85 to-transparent"></div>
-    <div class="container-site relative py-20 md:py-28 lg:py-36">
-      <p class="eyebrow !text-red-300">{es ? 'Ingeniería MEP · Cancún · Riviera Maya · Los Cabos' : 'MEP engineering · Cancun · Riviera Maya · Los Cabos'}</p>
-      <h1 class="mt-4 max-w-4xl text-4xl font-bold !text-white md:text-5xl lg:text-6xl lg:leading-[1.1]">
-        {es ? 'Instalaciones electromecánicas para hoteles y desarrollos en Cancún y Los Cabos' : 'MEP contractor for hotels and developments in Cancun and Los Cabos'}
-      </h1>
-      <p class="mt-6 max-w-2xl text-lg text-slate-200">
-        {es
-          ? 'Proyectamos y ejecutamos instalaciones eléctricas, hidráulicas, sanitarias, de gas y contra incendio. Más de una década trabajando para Fairmont, Hilton, Hyatt, Palladium y otras marcas hoteleras.'
-          : 'We design and install electrical, plumbing, drainage, gas and fire protection systems, with more than a decade of work for Fairmont, Hilton, Hyatt, Palladium and other hotel brands.'}
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href={waLink(es ? 'Hola, quiero cotizar un proyecto.' : 'Hi, I would like a quote.')} target="_blank" rel="noopener" class="btn-primary"><Icon name="whatsapp" class="h-5 w-5" />{t(lang, 'cta.quote')}</a>
-        <a href={P.projects} class="btn-outline">{t(lang, 'cta.projects')}</a>
+  <section class="relative overflow-hidden bg-navy-950 text-white">
+    <Image src={img(HERO)} alt={es ? 'Ingeniero de instalaciones revisando planos en un hotel de lujo frente al mar' : 'MEP engineer reviewing drawings at a luxury beachfront hotel'} class="absolute inset-0 h-full w-full object-cover object-[70%_center]" widths={[640, 1024, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/70 to-transparent"></div><div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-950/80 to-transparent"></div>
+    <div class="container-site relative pb-8 pt-14 md:pt-20 lg:pt-24">
+      <div class="max-w-2xl">
+        <h1 class="text-4xl font-bold !text-white md:text-5xl lg:leading-[1.1]">
+          {es ? 'Ingeniería y ejecución de instalaciones electromecánicas para hoteles y desarrollos' : 'MEP engineering and installation for hotels and developments'}
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg text-slate-200">
+          {es
+            ? 'Eléctricas, hidráulicas, sanitarias, gas y contra incendio: proyecto, presupuesto y obra con un solo responsable.'
+            : 'Electrical, plumbing, drainage, gas and fire protection: design, estimate and installation with one accountable contractor.'}
+        </p>
+        <ul class="mt-6 grid gap-2.5 text-sm font-medium text-white sm:grid-cols-2">
+          {heroPoints.map((h) => <li class="flex items-center gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-red-300" />{h}</li>)}
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={waLink(es ? 'Hola, quiero cotizar un proyecto.' : 'Hi, I would like a quote.')} target="_blank" rel="noopener" class="btn-primary"><Icon name="whatsapp" class="h-5 w-5" />{t(lang, 'cta.quote')}</a>
+          <a href={P.projects} class="btn-outline">{t(lang, 'cta.projects')}</a>
+        </div>
       </div>
+      <form id="hero-quote" data-wa={company.whatsapp} data-lang={lang} class="mt-10 grid gap-3 rounded-2xl bg-white p-5 text-ink shadow-2xl md:p-6 lg:mt-14 lg:grid-cols-[1.1fr_1fr_1fr_1fr_auto] lg:items-end">
+        <div class="lg:pb-1">
+          <h2 class="text-lg font-bold">{es ? 'Cotiza tu proyecto' : 'Get a quote'}</h2>
+          <p class="text-sm text-muted">{es ? 'Te respondemos por WhatsApp.' : 'We reply on WhatsApp.'}</p>
+        </div>
+        <label class="grid gap-1 text-xs font-semibold uppercase tracking-wide text-navy-800">{es ? 'Tipo de proyecto' : 'Project type'}
+          <select name="type" class="hq-field">{(es ? ['Hotel o resort', 'Residencia o villa', 'Condominio o desarrollo', 'Restaurante o comercio', 'Oficinas'] : ['Hotel or resort', 'Home or villa', 'Condo or development', 'Restaurant or retail', 'Offices']).map((x) => <option>{x}</option>)}</select>
+        </label>
+        <label class="grid gap-1 text-xs font-semibold uppercase tracking-wide text-navy-800">{es ? 'Servicio' : 'Service'}
+          <select name="service" class="hq-field">{quoteServices.map((x) => <option>{x.name[lang]}</option>)}</select>
+        </label>
+        <label class="grid gap-1 text-xs font-semibold uppercase tracking-wide text-navy-800">{es ? 'Ubicación de la obra' : 'Project location'}
+          <input name="city" required class="hq-field" placeholder={es ? 'Ciudad o zona' : 'City or area'} />
+        </label>
+        <button type="submit" class="btn-primary h-[46px] whitespace-nowrap"><Icon name="whatsapp" class="h-5 w-5" />{es ? 'Cotizar' : 'Get quote'}</button>
+      </form>
     </div>
   </section>
 
-  <section aria-label={es ? 'Cifras' : 'Key figures'} class="border-b border-slate-200 bg-white">
-    <dl class="container-site grid grid-cols-2 gap-6 py-10 md:grid-cols-4">
-      {stats.map((s) => (
-        <div class="flex flex-col-reverse">
-          <dt class="text-sm text-muted">{s.l}</dt>
-          <dd class="font-display text-3xl font-bold text-navy-800 md:text-4xl">{s.n}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
+  <LogoMarquee lang={lang} />
+
 
   <section class="py-16 md:py-20">
     <div class="container-site">
@@ -122,12 +140,23 @@ const description = es
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {featuredProjects.filter((p) => p.image).slice(0, 6).map((p) => <ProjectCard p={p} lang={lang} />)}
       </div>
-      <div class="mt-12">
-        <h3 class="text-center text-sm font-semibold uppercase tracking-widest text-muted">{es ? 'Hemos trabajado en hoteles de' : 'We have worked in hotels by'}</h3>
-        <ul class="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 font-display text-lg font-semibold text-navy-700/80">
-          {brands.map((b) => <li>{b}</li>)}
-        </ul>
-      </div>
+    </div>
+  </section>
+
+
+  <section class="relative overflow-hidden bg-navy-950 py-16 text-white md:py-24" aria-labelledby="stats-title">
+    <Image src={img('cuarto-de-maquinas-electrico-hidraulico-hotel')} alt="" class="absolute inset-0 h-full w-full object-cover opacity-25" widths={[1024, 1600]} sizes="100vw" />
+    <div class="container-site relative">
+      <h2 id="stats-title" class="max-w-3xl text-3xl font-bold !text-white md:text-4xl">{es ? 'Experiencia que se mide en obra entregada' : 'Experience measured in delivered work'}</h2>
+      <div class="rule-red mt-4"></div>
+      <dl class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div class="flex flex-col-reverse rounded-2xl bg-white/5 p-7 ring-1 ring-white/10 backdrop-blur transition hover:bg-white/10">
+            <dt class="mt-2 text-sm leading-snug text-slate-300">{s.l}</dt>
+            <dd class="font-display text-5xl font-bold text-white md:text-6xl"><span class="count" data-to={s.v}>{s.n}</span><span class="text-red-400">{s.suffix}</span></dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 
@@ -192,3 +221,33 @@ const description = es
   <FAQ lang={lang} faqs={faqs} />
   <CTABand lang={lang} />
 </Base>
+
+<style>
+  .hq-field { width: 100%; border-radius: 0.5rem; border: 1px solid #cbd5e1; padding: 0.6rem 0.75rem; font-weight: 400; color: #0f172a; background: white; }
+  .hq-field:focus { outline: 2px solid #1d5a8c; border-color: transparent; }
+</style>
+<script>
+  const f = document.getElementById('hero-quote') as HTMLFormElement | null;
+  f?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(f);
+    const es = f.dataset.lang === 'es';
+    const text = es
+      ? `Hola, quiero cotizar ${d.get('service')} para ${String(d.get('type')).toLowerCase()} en ${d.get('city')}.`
+      : `Hi, I would like a quote for ${d.get('service')} for a ${String(d.get('type')).toLowerCase()} in ${d.get('city')}.`;
+    window.open(`https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+  // Animación de conteo de las cifras al entrar en pantalla.
+  const counters = document.querySelectorAll<HTMLElement>('.count');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target as HTMLElement; io.unobserve(el);
+      const to = Number(el.dataset.to); const fmt = new Intl.NumberFormat(document.documentElement.lang);
+      const t0 = performance.now();
+      const step = (t: number) => { const k = Math.min(1, (t - t0) / 1200); el.textContent = fmt.format(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: 0.4 });
+    counters.forEach((c) => io.observe(c));
+  }
+</script>

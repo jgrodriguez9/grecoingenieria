@@ -41,7 +41,7 @@ export const sectors: SectorPage[] = [
       es: ['Remodelación de habitaciones por bloques sin cerrar el hotel', 'Subestación, plantas de emergencia y respaldo para cargas críticas', 'Agua caliente con retorno en todas las habitaciones', 'Albercas, jacuzzis y spas', 'Cocinas, lavanderías y gas', 'Sistemas contra incendio para Protección Civil y aseguradora'],
       en: ['Room renovations in blocks without closing the hotel', 'Substation, standby generators and backup for critical loads', 'Hot water return to every room', 'Pools, jacuzzis and spas', 'Kitchens, laundries and gas', 'Fire protection for Civil Protection and insurers'],
     },
-    image: 'hotel-resort-alberca-riviera-maya',
+    image: 'remodelacion-resort-frente-al-mar',
     services: ['electricas', 'subestaciones', 'hidraulicas', 'albercas', 'incendio', 'gas'],
   },
   {

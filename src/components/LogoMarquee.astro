@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { brands } from '../data/brands';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.{svg,png,webp}', { eager: true });
+const logoOf = (id: string) => Object.entries(files).find(([p]) => p.split('/').pop()!.replace(/\.\w+$/, '') === id)?.[1].default;
+const items = brands.map((b) => ({ ...b, logo: logoOf(b.id) }));
+---
+<section class="border-b border-slate-200 bg-white py-8" aria-labelledby="brands-title">
+  <h2 id="brands-title" class="text-center text-xs font-bold uppercase tracking-[0.2em] text-muted">
+    {lang === 'es' ? 'Hoteles que han confiado en nosotros' : 'Hotels that have trusted us'}
+  </h2>
+  <div class="marquee mt-6" >
+    {[0, 1].map((copy) => (
+      <ul class="marquee-track" aria-hidden={copy === 1 ? 'true' : undefined}>
+        {items.map((b) => (
+          <li class="flex h-14 w-44 shrink-0 items-center justify-center px-6">
+            {b.logo
+              ? <Image src={b.logo} alt={copy === 0 ? b.name : ''} height={48} class="max-h-12 w-auto object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0" />
+              : <span class="whitespace-nowrap font-display text-xl font-bold tracking-tight text-navy-800/60">{b.name}</span>}
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>
+<style>
+  .marquee { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .marquee-track { display: flex; flex-shrink: 0; min-width: 100%; justify-content: space-around; animation: scroll 40s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } .marquee { flex-wrap: wrap; } }
+</style>
