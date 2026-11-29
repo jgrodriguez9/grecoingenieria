@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { img } from '../lib/images';
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang; title: string; lead?: string; eyebrow?: string; image?: string; crumbs?: { name: string; href: string }[] }
+const { lang, title, lead, eyebrow, image, crumbs } = Astro.props;
+---
+<section class="relative overflow-hidden bg-navy-800 text-white">
+  {image && <Image src={img(image)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-25" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />}
+  <div class="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/85 to-navy-800/40"></div>
+  <div class="container-site relative py-14 md:py-20">
+    {crumbs && <Breadcrumbs lang={lang} items={crumbs} />}
+    {eyebrow && <p class="eyebrow mt-6 !text-red-300">{eyebrow}</p>}
+    <h1 class="mt-3 max-w-4xl text-3xl font-bold !text-white md:text-5xl md:leading-tight">{title}</h1>
+    {lead && <p class="mt-5 max-w-2xl text-lg text-slate-200">{lead}</p>}
+    <slot />
+  </div>
+</section>

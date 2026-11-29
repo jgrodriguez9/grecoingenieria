@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { paths } from '../i18n/ui';
+---
+<Base lang="es" title="Página no encontrada | Greco" description="La página que buscas no existe." noindex>
+  <section class="container-site py-24 text-center">
+    <p class="font-display text-6xl font-bold text-greco-red">404</p>
+    <h1 class="mt-4 text-3xl font-bold">Página no encontrada</h1>
+    <p class="mt-3 text-muted">La página que buscas no existe o cambió de dirección.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href={paths.es.home} class="btn-navy">Ir al inicio</a>
+      <a href={paths.es.services} class="btn-primary">Ver servicios</a>
+      <a href={paths.en.home} class="btn border border-slate-300 text-navy-800">English</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CTABand from '../components/CTABand.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { projects } from '../data/projects';
+import { sectors } from '../data/places';
+import { paths, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.projects'), href: P.projects }];
+const regions = [
+  { id: 'cancun', name: 'Cancún' }, { id: 'riviera-maya', name: 'Riviera Maya' }, { id: 'internacional', name: es ? 'Otros destinos' : 'Other locations' },
+];
+// Primero los que tienen imagen.
+const sorted = [...projects].sort((a, b) => Number(!!b.image) - Number(!!a.image));
+---
+<Base lang={lang} title={es ? 'Proyectos de instalaciones en hoteles y residencias | Greco' : 'Hotel & Residential MEP Projects | Greco'}
+  description={es ? `${projects.length} proyectos de instalaciones eléctricas, hidráulicas y sanitarias: Fairmont Mayakoba, Temptation Cancún, Hilton Playa del Carmen, Dreams, Secrets y más.` : `${projects.length} electrical, plumbing and drainage projects: Fairmont Mayakoba, Temptation Cancun, Hilton Playa del Carmen, Dreams, Secrets and more.`}
+  alternates={{ es: paths.es.projects, en: paths.en.projects }} schema={[breadcrumbSchema(Astro.site!.href, crumbs)]}>
+  <PageHero lang={lang} crumbs={crumbs} image="hotel-temptation-cancun" title={es ? 'Proyectos de instalaciones electromecánicas' : 'MEP projects portfolio'}
+    lead={es ? 'Hoteles, residencias, restaurantes y oficinas en Cancún, la Riviera Maya y el Caribe.' : 'Hotels, homes, restaurants and offices in Cancun, the Riviera Maya and the Caribbean.'} />
+  <section class="py-14">
+    <div class="container-site">
+      <div class="flex flex-wrap gap-2" role="group" aria-label={es ? 'Filtrar proyectos' : 'Filter projects'} id="filters">
+        <button type="button" data-filter="all" aria-pressed="true" class="filter-btn">{es ? 'Todos' : 'All'} ({projects.length})</button>
+        {sectors.map((s) => <button type="button" data-filter={`sector:${s.id}`} aria-pressed="false" class="filter-btn">{s.name[lang]}</button>)}
+        {regions.map((r) => <button type="button" data-filter={`region:${r.id}`} aria-pressed="false" class="filter-btn">{r.name}</button>)}
+      </div>
+      <h2 class="sr-only">{es ? 'Lista de proyectos' : 'Project list'}</h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="grid">
+        {sorted.map((p) => <ProjectCard p={p} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+  <CTABand lang={lang} />
+</Base>
+<style>
+  .filter-btn { border-radius: 9999px; border: 1px solid #cbd5e1; padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 600; color: #003057; }
+  .filter-btn[aria-pressed='true'] { background: #003057; border-color: #003057; color: white; }
+</style>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('#filters button');
+  const cards = document.querySelectorAll<HTMLElement>('#grid > article');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.filter!;
+    cards.forEach((c) => {
+      const [k, v] = f.split(':');
+      c.hidden = f !== 'all' && c.dataset[k] !== v;
+    });
+  }));
+</script>

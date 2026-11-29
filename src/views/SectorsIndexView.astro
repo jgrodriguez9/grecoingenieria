@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+import { breadcrumbSchema } from '../lib/schema';
+import { sectors } from '../data/places';
+import { projects } from '../data/projects';
+import { sectorHref } from '../i18n/routes';
+import { paths, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.sectors'), href: P.sectors }];
+---
+<Base lang={lang} title={es ? 'Sectores: hoteles, residencial, comercial | Greco' : 'Sectors: Hotels, Residential, Commercial | Greco'}
+  description={es ? 'Instalaciones electromecánicas para hoteles y resorts, residencias y villas, restaurantes y comercios, y oficinas corporativas en Cancún, Riviera Maya y Los Cabos.' : 'MEP systems for hotels and resorts, homes and villas, restaurants and commercial spaces, and corporate offices in Cancun, the Riviera Maya and Los Cabos.'}
+  alternates={{ es: paths.es.sectors, en: paths.en.sectors }} schema={[breadcrumbSchema(Astro.site!.href, crumbs)]}>
+  <PageHero lang={lang} crumbs={crumbs} image="hotel-resort-alberca-riviera-maya" title={es ? 'Sectores que atendemos' : 'Sectors we serve'}
+    lead={es ? 'Hoteles, residencias, comercios y oficinas: cada sector tiene sus propias exigencias de operación, normativa y tiempos.' : 'Hotels, homes, commercial spaces and offices: each sector has its own operating, code and schedule demands.'} />
+  <section class="py-14">
+    <div class="container-site grid gap-8 md:grid-cols-2">
+      {sectors.map((s) => (
+        <article class="group relative overflow-hidden rounded-xl border border-slate-200">
+          <Image src={img(s.image)} alt="" widths={[640, 960]} sizes="(min-width: 768px) 50vw, 100vw" class="aspect-[16/9] w-full object-cover" />
+          <div class="p-6">
+            <h2 class="text-2xl font-bold"><a href={sectorHref(s.id, lang)} class="after:absolute after:inset-0 group-hover:text-greco-red">{s.name[lang]}</a></h2>
+            <p class="mt-2 text-muted">{s.intro[lang][0]}</p>
+            <p class="mt-3 text-sm font-semibold text-greco-red">{projects.filter((p) => p.sector === s.id).length} {es ? 'proyectos' : 'projects'}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <CTABand lang={lang} />
+</Base>

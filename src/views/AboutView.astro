@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+import { breadcrumbSchema } from '../lib/schema';
+import { paths, t, type Lang } from '../i18n/ui';
+import { company, yearsExperience } from '../data/site';
+import { projects } from '../data/projects';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.about'), href: P.about }];
+const caps = es
+  ? [
+      { t: 'Ingeniería', d: 'Proyectos ejecutivos en Revit MEP y AutoCAD MEP, memorias de cálculo, presupuestos y programas de obra. Plotter HP DesignJet para impresión de planos.' },
+      { t: 'Instalaciones', d: 'Cuadrillas propias para eléctrica, hidráulica, sanitaria y gas, con herramienta DeWalt y Bosch, rotomartillos demoledores y generadores.' },
+      { t: 'Logística', d: `Oficina en Fracc. Jardines del Sur, Cancún, bodega de 875 m² en Alfredo V. Bonfil y vehículos de carga.` },
+      { t: 'Obra civil y acabados', d: 'Cuando el proyecto lo requiere: cimentaciones, tablaroca, pintura, pisos, carpintería y cancelería.' },
+    ]
+  : [
+      { t: 'Engineering', d: 'Construction documents in Revit MEP and AutoCAD MEP, calculations, estimates and schedules, with in-house plotting.' },
+      { t: 'Installation', d: 'Our own crews for electrical, plumbing, drainage and gas, equipped with professional DeWalt and Bosch tools and generators.' },
+      { t: 'Logistics', d: 'Office in Jardines del Sur, an 875 m² warehouse in Alfredo V. Bonfil and cargo vehicles.' },
+      { t: 'Civil works and finishes', d: 'When the project calls for it: foundations, drywall, paint, flooring, carpentry and glazing.' },
+    ];
+---
+<Base lang={lang} title={es ? 'Nosotros: empresa de ingeniería en Cancún | Greco' : 'About Greco: MEP Engineering Firm in Cancun'}
+  description={es ? `${company.legalName}: empresa de instalaciones electromecánicas con base en Cancún desde ${company.foundingYear}. Ingeniería, presupuestos y ejecución de obra.` : `${company.legalName}: MEP contractor based in Cancun since ${company.foundingYear}. Engineering, estimating and installation.`}
+  alternates={{ es: paths.es.about, en: paths.en.about }} schema={[breadcrumbSchema(Astro.site!.href, crumbs)]}>
+  <PageHero lang={lang} crumbs={crumbs} image="edificios-proyectos-electromecanicos" title={es ? 'Greco Ingeniería y Proyectos: instalaciones electromecánicas desde Cancún' : 'Greco Ingeniería y Proyectos: MEP contracting from Cancun'} />
+  <section class="py-14">
+    <div class="container-site grid items-center gap-12 lg:grid-cols-2">
+      <div class="prose prose-lg max-w-none">
+        <h2>{es ? '¿Quiénes somos?' : 'Who we are'}</h2>
+        {es ? (
+          <>
+            <p>Somos una empresa acreditada y comprometida con la industria de la construcción. Nuestro campo es la elaboración de proyectos, presupuestos y programas de obra, y la ejecución de instalaciones eléctricas, hidráulicas, sanitarias, de detección y extinción de incendios, automatización y gas.</p>
+            <p>Desde {company.foundingYear} hemos trabajado en {projects.length} proyectos documentados, la mayoría en hoteles de lujo de Cancún y la Riviera Maya, además de residencias, restaurantes y oficinas. También hemos hecho proyectos en Acapulco, República Dominicana y Jamaica.</p>
+          </>
+        ) : (
+          <>
+            <p>We are an established firm committed to the construction industry. Our field is design, estimating and scheduling, and the installation of electrical, plumbing, drainage, fire detection and suppression, automation and gas systems.</p>
+            <p>Since {company.foundingYear} we have delivered {projects.length} documented projects, most of them in luxury hotels in Cancun and the Riviera Maya, along with homes, restaurants and offices. We have also worked in Acapulco, the Dominican Republic and Jamaica.</p>
+          </>
+        )}
+      </div>
+      <Image src={img('plano-instalaciones-hidrosanitarias-hotel')} alt={es ? 'Plano de instalaciones hidrosanitarias de habitación de hotel elaborado por Greco' : 'Hotel room plumbing drawing produced by Greco'} widths={[640, 960]} sizes="(min-width: 1024px) 50vw, 100vw" class="rounded-xl border border-slate-200" />
+    </div>
+  </section>
+  <section class="bg-slate-50 py-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold md:text-3xl">{es ? 'Capacidades y medios técnicos' : 'Capabilities and resources'}</h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {caps.map((c) => (
+          <div class="rounded-xl bg-white p-6 ring-1 ring-slate-200">
+            <Icon name="check" class="h-6 w-6 text-greco-red" />
+            <h3 class="mt-3 text-lg font-bold">{c.t}</h3>
+            <p class="mt-2 text-sm text-muted">{c.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="py-14">
+    <div class="container-site grid gap-8 md:grid-cols-3">
+      <div><p class="font-display text-4xl font-bold text-navy-800">{yearsExperience()}</p><p class="text-muted">{es ? 'años en el mercado' : 'years in business'}</p></div>
+      <div><p class="font-display text-2xl font-bold text-navy-800 md:text-3xl">{company.software.join(' · ')}</p><p class="text-muted">{es ? 'software de proyecto' : 'design software'}</p></div>
+      <div><p class="font-display text-4xl font-bold text-navy-800">875 m²</p><p class="text-muted">{es ? 'de bodega propia' : 'own warehouse'}</p></div>
+    </div>
+  </section>
+  <CTABand lang={lang} />
+</Base>

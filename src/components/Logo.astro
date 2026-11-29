@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/logo-greco-mark.png';
+interface Props { href: string; dark?: boolean }
+const { href, dark = false } = Astro.props;
+---
+<a href={href} class="flex items-center gap-3" aria-label="Greco Ingeniería y Proyectos, inicio">
+  <Image src={mark} alt="" width={48} height={41} class="h-10 w-auto" loading="eager" />
+  <span class:list={['font-display leading-tight', dark ? 'text-white' : 'text-navy-800']}>
+    <span class="block text-lg font-bold tracking-wide">GRECO</span>
+    <span class="block text-[0.65rem] font-semibold uppercase tracking-[0.2em] opacity-80">Ingeniería y Proyectos</span>
+  </span>
+</a>

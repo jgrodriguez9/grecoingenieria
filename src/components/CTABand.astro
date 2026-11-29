@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { paths, t, type Lang } from '../i18n/ui';
+import { waLink } from '../data/site';
+interface Props { lang: Lang; message?: string }
+const { lang, message } = Astro.props;
+---
+<section class="bg-greco-red">
+  <div class="container-site flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+    <div>
+      <h2 class="text-2xl font-bold !text-white md:text-3xl">{t(lang, 'cta.band.title')}</h2>
+      <p class="mt-2 max-w-2xl text-red-50">{t(lang, 'cta.band.text')}</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href={waLink(message)} target="_blank" rel="noopener" class="btn bg-white text-navy-800 hover:bg-sky-soft"><Icon name="whatsapp" class="h-5 w-5" />{t(lang, 'cta.whatsapp')}</a>
+      <a href={paths[lang].contact} class="btn-outline">{t(lang, 'cta.quote')}</a>
+    </div>
+  </div>
+</section>

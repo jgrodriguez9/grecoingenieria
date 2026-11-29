@@ -1,0 +1,66 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { paths, t, type Lang } from '../i18n/ui';
+import { topServices } from '../data/services';
+import { serviceHref } from '../i18n/routes';
+import { waLink } from '../data/site';
+
+interface Props { lang: Lang; alternates: Partial<Record<Lang, string>> }
+const { lang, alternates } = Astro.props;
+const P = paths[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const otherHref = alternates[other] ?? paths[other].home;
+const current = Astro.url.pathname;
+const nav = [
+  { href: P.sectors, label: t(lang, 'nav.sectors') },
+  { href: P.projects, label: t(lang, 'nav.projects') },
+  { href: P.locations, label: t(lang, 'nav.locations') },
+  { href: P.about, label: t(lang, 'nav.about') },
+  ...(lang === 'es' ? [{ href: P.blog, label: t(lang, 'nav.blog') }] : []),
+  { href: P.contact, label: t(lang, 'nav.contact') },
+];
+const isActive = (href: string) => current.startsWith(href) && href !== P.home;
+---
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div class="container-site flex h-18 items-center justify-between gap-6 py-3">
+    <Logo href={P.home} />
+    <nav aria-label={lang === 'es' ? 'Principal' : 'Main'} class="hidden items-center gap-1 lg:flex">
+      <div class="group relative">
+        <a href={P.services} class:list={['flex items-center gap-1 rounded px-3 py-2 text-sm font-semibold hover:text-greco-red', isActive(P.services) ? 'text-greco-red' : 'text-navy-800']}>
+          {t(lang, 'nav.services')}<Icon name="chevron" class="h-4 w-4" />
+        </a>
+        <div class="invisible absolute left-0 top-full w-80 rounded-lg border border-slate-200 bg-white p-2 opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+          {topServices.map((s) => (
+            <a href={serviceHref(s.id, lang)} class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-ink hover:bg-sky-soft">
+              <Icon name={s.icon} class="h-5 w-5 text-greco-red" />{s.name[lang]}
+            </a>
+          ))}
+        </div>
+      </div>
+      {nav.map((n) => (
+        <a href={n.href} class:list={['rounded px-3 py-2 text-sm font-semibold hover:text-greco-red', isActive(n.href) ? 'text-greco-red' : 'text-navy-800']} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <div class="hidden items-center gap-3 lg:flex">
+      <a href={otherHref} hreflang={other} class="rounded border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-navy-800 hover:border-navy-800" title={t(lang, 'lang.switch')} lang={other}>{t(lang, 'lang.code')}</a>
+      <a href={waLink()} class="btn-primary" rel="noopener" target="_blank">{t(lang, 'cta.quote')}</a>
+    </div>
+    <details class="group lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center rounded p-2 text-navy-800" aria-label={t(lang, 'menu')}>
+        <Icon name="menu" class="h-7 w-7 group-open:hidden" /><Icon name="close" class="hidden h-7 w-7 group-open:block" />
+      </summary>
+      <div class="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-b border-slate-200 bg-white px-5 pb-6 shadow-lg">
+        <p class="eyebrow mt-4">{t(lang, 'nav.services')}</p>
+        <ul class="mt-2 grid gap-1">
+          {topServices.map((s) => <li><a href={serviceHref(s.id, lang)} class="block rounded px-2 py-2 text-ink hover:bg-sky-soft">{s.name[lang]}</a></li>)}
+        </ul>
+        <ul class="mt-4 grid gap-1 border-t border-slate-200 pt-4">
+          {nav.map((n) => <li><a href={n.href} class="block rounded px-2 py-2 font-semibold text-navy-800 hover:bg-sky-soft">{n.label}</a></li>)}
+          <li><a href={otherHref} hreflang={other} class="block rounded px-2 py-2 font-semibold text-navy-800">{t(lang, 'lang.switch')}</a></li>
+        </ul>
+        <a href={waLink()} class="btn-primary mt-4 w-full" rel="noopener" target="_blank">{t(lang, 'cta.quote')}</a>
+      </div>
+    </details>
+  </div>
+</header>

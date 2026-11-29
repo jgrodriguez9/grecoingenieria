@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-navy-950: #001a30;
+  --color-navy-900: #002444;
+  --color-navy-800: #003057;
+  --color-navy-700: #0b4370;
+  --color-navy-600: #1d5a8c;
+  --color-greco-red: #aa182c;
+  --color-greco-red-dark: #8c1224;
+  --color-sky-soft: #ddeef6;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display text-navy-800; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-greco-red); outline-offset: 2px; }
+}
+
+@utility container-site { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors; }
+@utility btn-primary { @apply btn bg-greco-red text-white hover:bg-greco-red-dark; }
+@utility btn-outline { @apply btn border border-white/70 text-white hover:bg-white hover:text-navy-800; }
+@utility btn-navy { @apply btn bg-navy-800 text-white hover:bg-navy-700; }
+@utility eyebrow { @apply text-xs font-bold uppercase tracking-[0.18em] text-greco-red; }
+@utility rule-red { @apply h-1 w-16 rounded bg-greco-red; }

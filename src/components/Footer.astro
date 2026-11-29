@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { paths, t, type Lang } from '../i18n/ui';
+import { topServices } from '../data/services';
+import { cities } from '../data/places';
+import { serviceHref, cityHref } from '../i18n/routes';
+import { company, waLink } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const P = paths[lang];
+const year = new Date().getFullYear();
+---
+<footer class="bg-navy-900 text-slate-300">
+  <div class="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <Logo href={P.home} dark />
+      <p class="mt-4 text-sm leading-relaxed">{t(lang, 'footer.tagline')}</p>
+    </div>
+    <div>
+      <p class="font-display text-sm font-bold uppercase tracking-wider text-white">{t(lang, 'footer.services')}</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        {topServices.map((s) => <li><a class="hover:text-white" href={serviceHref(s.id, lang)}>{s.name[lang]}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="font-display text-sm font-bold uppercase tracking-wider text-white">{t(lang, 'footer.company')}</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a class="hover:text-white" href={P.about}>{t(lang, 'nav.about')}</a></li>
+        <li><a class="hover:text-white" href={P.projects}>{t(lang, 'nav.projects')}</a></li>
+        <li><a class="hover:text-white" href={P.sectors}>{t(lang, 'nav.sectors')}</a></li>
+        {cities.map((c) => <li><a class="hover:text-white" href={cityHref(c.id, lang)}>{c.name}</a></li>)}
+        {lang === 'es' && <li><a class="hover:text-white" href={P.blog}>Blog</a></li>}
+      </ul>
+    </div>
+    <div>
+      <p class="font-display text-sm font-bold uppercase tracking-wider text-white">{t(lang, 'footer.contact')}</p>
+      <address class="mt-4 space-y-3 text-sm not-italic">
+        <p class="font-semibold text-white">{company.legalName}</p>
+        <p class="flex gap-2"><Icon name="pin" class="mt-0.5 h-4 w-4 shrink-0" />{company.address.street}, {company.address.locality}, {company.address.region}</p>
+        <p><a class="flex items-center gap-2 hover:text-white" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" class="h-4 w-4" />{t(lang, 'footer.whatsappOnly')}: {company.whatsappDisplay}</a></p>
+        <p><a class="flex items-center gap-2 break-all hover:text-white" href={`mailto:${company.email}`}><Icon name="mail" class="h-4 w-4 shrink-0" />{company.email}</a></p>
+      </address>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="container-site flex flex-col gap-2 py-6 text-xs sm:flex-row sm:justify-between">
+      <p>© {year} {company.legalName}. {t(lang, 'footer.rights')}</p>
+      <a class="hover:text-white" href={P.privacy}>{t(lang, 'footer.privacy')}</a>
+    </div>
+  </div>
+</footer>

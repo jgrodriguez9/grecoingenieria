@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CTABand from '../components/CTABand.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { topServices, childServices } from '../data/services';
+import { serviceHref } from '../i18n/routes';
+import { paths, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.services'), href: P.services }];
+const title = es ? 'Servicios de instalaciones electromecánicas | Greco' : 'MEP Services: Electrical, Plumbing & Gas | Greco';
+const description = es
+  ? 'Instalaciones eléctricas, hidráulicas, sanitarias, gas L.P., protección contra incendio, automatización e ingeniería MEP en Cancún, Riviera Maya y Los Cabos.'
+  : 'Electrical, plumbing, drainage, LP gas, fire protection, automation and MEP engineering services in Cancun, the Riviera Maya and Los Cabos.';
+---
+<Base lang={lang} title={title} description={description} alternates={{ es: paths.es.services, en: paths.en.services }} schema={[breadcrumbSchema(Astro.site!.href, crumbs)]}>
+  <PageHero lang={lang} crumbs={crumbs} image="planos-ingenieria-mep"
+    title={es ? 'Servicios de instalaciones electromecánicas' : 'MEP installation services'}
+    lead={es ? 'Proyecto, presupuesto, programa de obra y ejecución de todas las instalaciones de un edificio, con un solo responsable.' : 'Design, estimating, scheduling and installation of every building system, with one accountable contractor.'} />
+  <section class="py-14">
+    <div class="container-site space-y-14">
+      {topServices.map((s) => {
+        const kids = childServices(s.id);
+        return (
+          <div class="grid gap-6 lg:grid-cols-[1fr_2fr]">
+            <div>
+              <h2 class="text-2xl font-bold"><a href={serviceHref(s.id, lang)} class="hover:text-greco-red">{s.name[lang]}</a></h2>
+              <p class="mt-2 text-muted">{s.short[lang]}</p>
+              <a href={serviceHref(s.id, lang)} class="mt-3 inline-block text-sm font-semibold text-greco-red">{t(lang, 'cta.more')} →</a>
+            </div>
+            {kids.length > 0 ? (
+              <div class="grid gap-5 sm:grid-cols-2">{kids.map((k) => <ServiceCard s={k} lang={lang} />)}</div>
+            ) : (
+              <ul class="grid gap-3 sm:grid-cols-2">
+                {s.includes[lang].slice(0, 6).map((i) => <li class="rounded-lg bg-slate-50 p-4 text-sm">{i}</li>)}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </section>
+  <CTABand lang={lang} />
+</Base>

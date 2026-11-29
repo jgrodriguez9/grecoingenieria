@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { img } from '../../lib/images';
+import { breadcrumbSchema } from '../../lib/schema';
+import { posts } from '../../data/posts';
+const crumbs = [{ name: 'Inicio', href: '/' }, { name: 'Blog', href: '/blog/' }];
+---
+<Base lang="es" title="Blog de instalaciones electromecánicas | Greco" description="Guías técnicas sobre instalaciones eléctricas, subestaciones, hidráulica y remodelación de hoteles en Cancún, Riviera Maya y Los Cabos." alternates={{ es: '/blog/' }} schema={[breadcrumbSchema(Astro.site!.href, crumbs)]}>
+  <PageHero lang="es" crumbs={crumbs} title="Blog: guías de instalaciones electromecánicas" lead="Respuestas claras a las preguntas que más nos hacen desarrolladores, gerentes de hotel y propietarios." />
+  <section class="py-14">
+    <div class="container-site grid gap-8 md:grid-cols-3">
+      {posts.map((p) => (
+        <article class="group relative overflow-hidden rounded-xl border border-slate-200">
+          <Image src={img(p.image)} alt="" widths={[400, 640]} sizes="(min-width: 768px) 33vw, 100vw" class="aspect-[16/10] w-full object-cover" />
+          <div class="p-6">
+            <h2 class="text-lg font-bold"><a href={`/blog/${p.slug}/`} class="after:absolute after:inset-0 group-hover:text-greco-red">{p.h1}</a></h2>
+            <p class="mt-2 text-sm text-muted">{p.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

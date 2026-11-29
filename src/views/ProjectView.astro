@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+import { breadcrumbSchema, orgId } from '../lib/schema';
+import { getService } from '../data/services';
+import { projects, scopeLabel, type Project } from '../data/projects';
+import { sectors } from '../data/places';
+import { projectHref, sectorHref } from '../i18n/routes';
+import { paths, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; p: Project }
+const { lang, p } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const site = Astro.site!.href;
+const sector = sectors.find((s) => s.id === p.sector)!;
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.projects'), href: P.projects }, { name: p.name, href: projectHref(p.id, lang) }];
+const more = projects.filter((x) => x.id !== p.id && x.sector === p.sector && x.image).slice(0, 4);
+const title = [`${p.name}: ${es ? 'instalaciones' : 'MEP'} | Greco`, `${p.name} | Greco`].find((x) => x.length <= 60) ?? `${p.name.split(',')[0]} | Greco`;
+const description = `${p.summary[lang]} ${p.location}.`.slice(0, 158);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary[lang],
+  url: new URL(projectHref(p.id, lang), site).href, creator: { '@id': orgId(site) }, locationCreated: { '@type': 'Place', name: p.location },
+  ...(p.image ? { image: new URL(img(p.image).src, site).href } : {}),
+};
+---
+<Base lang={lang} title={title} description={description} alternates={{ es: projectHref(p.id, 'es'), en: projectHref(p.id, 'en') }} ogType="article" schema={[schema, breadcrumbSchema(site, crumbs)]}>
+  <PageHero lang={lang} title={p.name} lead={p.type[lang]} image={p.image} crumbs={crumbs} eyebrow={sector.name[lang]} />
+  <article class="py-14">
+    <div class="container-site grid gap-12 lg:grid-cols-[1fr_340px]">
+      <div>
+        {p.image && <Image src={img(p.image)} alt={p.imageAlt?.[lang] ?? p.name} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 800px, 100vw" class="mb-10 w-full rounded-xl object-cover" />}
+        <h2 class="text-2xl font-bold md:text-3xl">{es ? 'Descripción del proyecto' : 'Project overview'}</h2>
+        <p class="mt-4 text-lg leading-relaxed text-muted">{p.summary[lang]}</p>
+        {es && (
+          <>
+            <h2 class="mt-10 text-2xl font-bold md:text-3xl">Alcance de los trabajos</h2>
+            <div class="mt-6 grid gap-6 sm:grid-cols-2">
+              {Object.entries(p.scope).map(([k, items]) => (
+                <section class="rounded-xl border border-slate-200 p-5">
+                  <h3 class="text-lg font-bold">{scopeLabel(k, lang)}</h3>
+                  <ul class="mt-3 space-y-1.5 text-sm">{items.map((i) => <li class="flex gap-2"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-greco-red" />{i}</li>)}</ul>
+                </section>
+              ))}
+            </div>
+          </>
+        )}
+        {!es && (
+          <>
+            <h2 class="mt-10 text-2xl font-bold">Disciplines</h2>
+            <ul class="mt-4 flex flex-wrap gap-2">{Object.keys(p.scope).map((k) => <li class="rounded-full bg-sky-soft px-3 py-1 text-sm font-medium text-navy-800">{scopeLabel(k, lang)}</li>)}</ul>
+          </>
+        )}
+      </div>
+      <aside class="h-fit rounded-xl bg-sky-soft p-6">
+        <h2 class="text-lg font-bold">{es ? 'Ficha' : 'Fact sheet'}</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          <div><dt class="font-semibold text-navy-800">{es ? 'Ubicación' : 'Location'}</dt><dd>{p.location}</dd></div>
+          <div><dt class="font-semibold text-navy-800">{es ? 'Sector' : 'Sector'}</dt><dd><a class="underline" href={sectorHref(sector.id, lang)}>{sector.name[lang]}</a></dd></div>
+          <div><dt class="font-semibold text-navy-800">{es ? 'Tipo de trabajo' : 'Type of work'}</dt><dd>{p.type[lang]}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </article>
+  <section class="bg-slate-50 py-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold md:text-3xl">{es ? 'Servicios aplicados' : 'Services delivered'}</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{p.services.slice(0, 4).map((id) => <ServiceCard s={getService(id)} lang={lang} />)}</div>
+    </div>
+  </section>
+  {more.length > 0 && (
+    <section class="py-14">
+      <div class="container-site">
+        <h2 class="text-2xl font-bold md:text-3xl">{es ? 'Otros proyectos similares' : 'Similar projects'}</h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{more.map((x) => <ProjectCard p={x} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+  <CTABand lang={lang} />
+</Base>

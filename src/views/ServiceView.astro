@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../lib/schema';
+import { services, childServices, getService, type Service } from '../data/services';
+import { getProject } from '../data/projects';
+import { cities } from '../data/places';
+import { serviceHref, cityHref } from '../i18n/routes';
+import { paths, t, type Lang } from '../i18n/ui';
+import { company, waLink } from '../data/site';
+
+interface Props { lang: Lang; s: Service }
+const { lang, s } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const parent = s.parent ? getService(s.parent) : undefined;
+const children = childServices(s.id);
+const siblings = (parent ? [parent, ...childServices(parent.id)] : services.filter((x) => !x.parent)).filter((x) => x.id !== s.id).slice(0, 4);
+const related = s.projects.map(getProject);
+
+const crumbs = [
+  { name: t(lang, 'nav.home'), href: P.home },
+  { name: t(lang, 'nav.services'), href: P.services },
+  ...(parent ? [{ name: parent.name[lang], href: serviceHref(parent.id, lang) }] : []),
+  { name: s.name[lang], href: serviceHref(s.id, lang) },
+];
+const site = Astro.site!.href;
+const schema = [
+  serviceSchema(site, { name: s.name[lang], description: s.metaDescription[lang], url: serviceHref(s.id, lang), areas: company.areaServed }),
+  breadcrumbSchema(site, crumbs),
+  faqSchema(s.faqs[lang]),
+];
+const process = es
+  ? ['Visita y levantamiento', 'Proyecto y presupuesto', 'Programa de obra', 'Ejecución con residente', 'Pruebas y entrega']
+  : ['Site visit and survey', 'Design and estimate', 'Construction schedule', 'Installation with resident engineer', 'Testing and handover'];
+const waMsg = es ? `Hola, me interesa cotizar: ${s.name.es}.` : `Hi, I would like a quote for: ${s.name.en}.`;
+---
+<Base lang={lang} title={s.metaTitle[lang]} description={s.metaDescription[lang]} alternates={{ es: serviceHref(s.id, 'es'), en: serviceHref(s.id, 'en') }} schema={schema}>
+  <PageHero lang={lang} title={s.h1[lang]} lead={s.short[lang]} image={s.image} crumbs={crumbs} eyebrow={parent ? parent.name[lang] : t(lang, 'nav.services')}>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={waLink(waMsg)} target="_blank" rel="noopener" class="btn-primary"><Icon name="whatsapp" class="h-5 w-5" />{t(lang, 'cta.quote')}</a>
+    </div>
+  </PageHero>
+
+  <section class="py-14 md:py-18">
+    <div class="container-site grid gap-12 lg:grid-cols-[1fr_380px]">
+      <div>
+        <div class="prose prose-lg max-w-none prose-headings:font-display prose-headings:text-navy-800">
+          {s.intro[lang].map((p) => <p>{p}</p>)}
+        </div>
+        <h2 class="mt-12 text-2xl font-bold md:text-3xl">{s.includesTitle[lang]}</h2>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {s.includes[lang].map((i) => (
+            <li class="flex gap-3 rounded-lg bg-slate-50 p-4"><Icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-greco-red" /><span>{i}</span></li>
+          ))}
+        </ul>
+
+        {children.length > 0 && (
+          <>
+            <h2 class="mt-12 text-2xl font-bold md:text-3xl">{es ? `Especialidades en ${s.name.es.toLowerCase()}` : `${s.name.en} specialties`}</h2>
+            <div class="mt-6 grid gap-5 sm:grid-cols-2">{children.map((c) => <ServiceCard s={c} lang={lang} />)}</div>
+          </>
+        )}
+
+        <h2 class="mt-12 text-2xl font-bold md:text-3xl">{es ? 'Cómo trabajamos' : 'How we work'}</h2>
+        <ol class="mt-6 grid gap-4 sm:grid-cols-5">
+          {process.map((p, i) => (
+            <li class="rounded-lg border border-slate-200 p-4">
+              <span class="font-display text-2xl font-bold text-greco-red">{String(i + 1).padStart(2, '0')}</span>
+              <p class="mt-1 text-sm font-semibold text-navy-800">{p}</p>
+            </li>
+          ))}
+        </ol>
+
+        {s.standards && (
+          <>
+            <h2 class="mt-12 text-2xl font-bold md:text-3xl">{es ? 'Normativa aplicable' : 'Applicable codes'}</h2>
+            <ul class="mt-4 list-disc space-y-1 pl-5 text-muted">{s.standards[lang].map((n) => <li>{n}</li>)}</ul>
+          </>
+        )}
+      </div>
+
+      <aside class="space-y-6">
+        <div class="overflow-hidden rounded-xl border border-slate-200">
+          <Image src={img(s.image)} alt={s.name[lang]} widths={[380, 760]} sizes="380px" class="aspect-[4/3] w-full object-cover" />
+          <div class="p-6">
+            <h2 class="text-lg font-bold">{es ? '¿Necesitas este servicio?' : 'Need this service?'}</h2>
+            <p class="mt-2 text-sm text-muted">{es ? 'Mándanos ubicación, alcance y planos si los tienes. Atención por WhatsApp.' : 'Send us location, scope and drawings if you have them. We answer on WhatsApp.'}</p>
+            <a href={waLink(waMsg)} target="_blank" rel="noopener" class="btn-primary mt-4 w-full"><Icon name="whatsapp" class="h-5 w-5" />{t(lang, 'cta.whatsapp')}</a>
+          </div>
+        </div>
+        <div class="rounded-xl bg-sky-soft p-6">
+          <h2 class="text-lg font-bold">{es ? 'Zonas de servicio' : 'Service areas'}</h2>
+          <ul class="mt-3 space-y-2">
+            {cities.map((c) => <li><a href={cityHref(c.id, lang)} class="flex items-center gap-2 font-semibold text-navy-800 hover:text-greco-red"><Icon name="pin" class="h-4 w-4" />{s.name[lang]} {es ? 'en' : 'in'} {c.name}</a></li>)}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="bg-slate-50 py-14">
+      <div class="container-site">
+        <h2 class="text-2xl font-bold md:text-3xl">{t(lang, 'related.projects')}</h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{related.map((p) => <ProjectCard p={p} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <FAQ lang={lang} faqs={s.faqs[lang]} />
+
+  <section class="pb-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold md:text-3xl">{t(lang, 'related.services')}</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{siblings.map((x) => <ServiceCard s={x} lang={lang} />)}</div>
+    </div>
+  </section>
+  <CTABand lang={lang} message={waMsg} />
+</Base>

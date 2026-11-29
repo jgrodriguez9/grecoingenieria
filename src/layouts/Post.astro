@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CTABand from '../components/CTABand.astro';
+import { img } from '../lib/images';
+import { breadcrumbSchema, orgId } from '../lib/schema';
+import { getService } from '../data/services';
+import { posts } from '../data/posts';
+interface Props { slug: string }
+const post = posts.find((p) => p.slug === Astro.props.slug)!;
+const site = Astro.site!.href;
+const href = `/blog/${post.slug}/`;
+const crumbs = [{ name: 'Inicio', href: '/' }, { name: 'Blog', href: '/blog/' }, { name: post.h1, href }];
+const article = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: post.h1, description: post.description,
+  datePublished: post.date, dateModified: post.date, inLanguage: 'es-MX', mainEntityOfPage: new URL(href, site).href,
+  image: new URL(img(post.image).src, site).href, author: { '@id': orgId(site) }, publisher: { '@id': orgId(site) },
+};
+const date = new Date(post.date + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base lang="es" title={post.title} description={post.description} alternates={{ es: href }} ogType="article" schema={[article, breadcrumbSchema(site, crumbs)]}>
+  <article>
+    <header class="bg-navy-800 text-white">
+      <div class="container-site max-w-4xl py-14">
+        <Breadcrumbs lang="es" items={crumbs} />
+        <h1 class="mt-6 text-3xl font-bold !text-white md:text-4xl">{post.h1}</h1>
+        <p class="mt-4 text-sm text-slate-300">Greco Ingeniería y Proyectos · <time datetime={post.date}>{date}</time></p>
+      </div>
+    </header>
+    <div class="container-site max-w-4xl py-12">
+      <Image src={img(post.image)} alt="" widths={[640, 960]} sizes="(min-width: 896px) 896px, 100vw" class="mb-10 aspect-[16/8] w-full rounded-xl object-cover" loading="eager" />
+      <div class="prose prose-lg max-w-none prose-headings:font-display prose-headings:text-navy-800 prose-a:text-greco-red">
+        <slot />
+      </div>
+    </div>
+  </article>
+  <section class="bg-slate-50 py-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold">Servicios relacionados</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{post.services.map((id) => <ServiceCard s={getService(id)} lang="es" />)}</div>
+    </div>
+  </section>
+  <CTABand lang="es" />
+</Base>

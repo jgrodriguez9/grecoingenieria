@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABand from '../components/CTABand.astro';
+import { breadcrumbSchema, faqSchema, orgId } from '../lib/schema';
+import { topServices } from '../data/services';
+import { projects } from '../data/projects';
+import type { City } from '../data/places';
+import { cityHref } from '../i18n/routes';
+import { paths, t, type Lang } from '../i18n/ui';
+import { waLink } from '../data/site';
+interface Props { lang: Lang; c: City }
+const { lang, c } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const site = Astro.site!.href;
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.locations'), href: P.locations }, { name: c.name, href: cityHref(c.id, lang) }];
+const list = c.region ? projects.filter((p) => p.region === c.region) : [];
+const placeSchema = {
+  '@context': 'https://schema.org', '@type': 'Service', name: c.h1[lang], url: new URL(cityHref(c.id, lang), site).href,
+  provider: { '@id': orgId(site) }, serviceType: es ? 'Instalaciones electromecánicas' : 'MEP contracting',
+  areaServed: { '@type': 'City', name: c.name, geo: { '@type': 'GeoCoordinates', latitude: c.geo.lat, longitude: c.geo.lng } },
+};
+const waMsg = es ? `Hola, tengo un proyecto en ${c.name}.` : `Hi, I have a project in ${c.name}.`;
+---
+<Base lang={lang} title={c.metaTitle[lang]} description={c.metaDescription[lang]} alternates={{ es: cityHref(c.id, 'es'), en: cityHref(c.id, 'en') }}
+  schema={[placeSchema, breadcrumbSchema(site, crumbs), faqSchema(c.faqs[lang])]}>
+  <PageHero lang={lang} title={c.h1[lang]} image={c.image} crumbs={crumbs} eyebrow={t(lang, 'nav.locations')}>
+    <a href={waLink(waMsg)} target="_blank" rel="noopener" class="btn-primary mt-8"><Icon name="whatsapp" class="h-5 w-5" />{t(lang, 'cta.quote')}</a>
+  </PageHero>
+  <section class="py-14">
+    <div class="container-site grid gap-12 lg:grid-cols-[1fr_360px]">
+      <div>
+        <div class="prose prose-lg max-w-none">{c.intro[lang].map((p) => <p>{p}</p>)}</div>
+        <h2 class="mt-10 text-2xl font-bold md:text-3xl">{es ? `Lo que debes saber de una obra en ${c.name}` : `What matters for a project in ${c.name}`}</h2>
+        <ul class="mt-5 space-y-3">{c.local[lang].map((n) => <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-greco-red" />{n}</li>)}</ul>
+      </div>
+      <aside class="h-fit rounded-xl bg-sky-soft p-6">
+        <h2 class="text-lg font-bold">{es ? 'Zonas que cubrimos' : 'Areas we cover'}</h2>
+        <ul class="mt-4 flex flex-wrap gap-2">{c.zones.map((z) => <li class="rounded-full bg-white px-3 py-1 text-sm font-medium text-navy-800">{z}</li>)}</ul>
+      </aside>
+    </div>
+  </section>
+  <section class="bg-slate-50 py-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold md:text-3xl">{es ? `Servicios en ${c.name}` : `Services in ${c.name}`}</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{topServices.map((s) => <ServiceCard s={s} lang={lang} />)}</div>
+    </div>
+  </section>
+  {list.length > 0 && (
+    <section class="py-14">
+      <div class="container-site">
+        <h2 class="text-2xl font-bold md:text-3xl">{es ? `Proyectos en ${c.name}` : `Projects in ${c.name}`}</h2>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{list.map((p) => <ProjectCard p={p} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+  <FAQ lang={lang} faqs={c.faqs[lang]} />
+  <CTABand lang={lang} message={waMsg} />
+</Base>

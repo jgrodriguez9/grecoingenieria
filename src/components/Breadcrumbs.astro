@@ -1,0 +1,15 @@
+---
+import { t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; items: { name: string; href: string }[]; dark?: boolean }
+const { lang, items, dark = true } = Astro.props;
+---
+<nav aria-label={t(lang, 'breadcrumb.label')} class:list={['text-sm', dark ? 'text-slate-300' : 'text-muted']}>
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {items.map((it, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <span aria-hidden="true">/</span>}
+        {i < items.length - 1 ? <a href={it.href} class="hover:underline">{it.name}</a> : <span aria-current="page" class={dark ? 'text-white' : 'text-ink'}>{it.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

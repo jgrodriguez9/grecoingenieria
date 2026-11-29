@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CTABand from '../components/CTABand.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { getService } from '../data/services';
+import { projects } from '../data/projects';
+import type { SectorPage } from '../data/places';
+import { sectorHref } from '../i18n/routes';
+import { paths, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; s: SectorPage }
+const { lang, s } = Astro.props;
+const es = lang === 'es';
+const P = paths[lang];
+const crumbs = [{ name: t(lang, 'nav.home'), href: P.home }, { name: t(lang, 'nav.sectors'), href: P.sectors }, { name: s.name[lang], href: sectorHref(s.id, lang) }];
+const list = projects.filter((p) => p.sector === s.id);
+---
+<Base lang={lang} title={s.metaTitle[lang]} description={s.metaDescription[lang]} alternates={{ es: sectorHref(s.id, 'es'), en: sectorHref(s.id, 'en') }} schema={[breadcrumbSchema(Astro.site!.href, crumbs)]}>
+  <PageHero lang={lang} title={s.h1[lang]} image={s.image} crumbs={crumbs} eyebrow={t(lang, 'nav.sectors')} />
+  <section class="py-14">
+    <div class="container-site grid gap-12 lg:grid-cols-2">
+      <div class="prose prose-lg max-w-none">{s.intro[lang].map((p) => <p>{p}</p>)}</div>
+      <div class="rounded-xl bg-sky-soft p-8">
+        <h2 class="text-2xl font-bold">{es ? 'Lo que resolvemos' : 'What we solve'}</h2>
+        <ul class="mt-5 space-y-3">{s.needs[lang].map((n) => <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-greco-red" />{n}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="bg-slate-50 py-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold md:text-3xl">{es ? `Proyectos: ${s.name.es.toLowerCase()}` : `${s.name.en} projects`} <span class="text-muted">({list.length})</span></h2>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{list.map((p) => <ProjectCard p={p} lang={lang} />)}</div>
+    </div>
+  </section>
+  <section class="py-14">
+    <div class="container-site">
+      <h2 class="text-2xl font-bold md:text-3xl">{es ? 'Servicios para este sector' : 'Services for this sector'}</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{s.services.map((id) => <ServiceCard s={getService(id)} lang={lang} />)}</div>
+    </div>
+  </section>
+  <CTABand lang={lang} />
+</Base>

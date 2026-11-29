@@ -1,0 +1,9 @@
+---
+import View from '../../views/CityView.astro';
+import { cities } from '../../data/places';
+export function getStaticPaths() {
+  return cities.map((c) => ({ params: { slug: c.slug.es }, props: { c } }));
+}
+const { c } = Astro.props;
+---
+<View lang="es" c={c} />
