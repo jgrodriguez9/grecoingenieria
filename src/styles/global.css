@@ -30,3 +30,24 @@
 @utility btn-navy { @apply btn bg-navy-800 text-white hover:bg-navy-700; }
 @utility eyebrow { @apply text-xs font-bold uppercase tracking-[0.18em] text-greco-red; }
 @utility rule-red { @apply h-1 w-16 rounded bg-greco-red; }
+
+/* Slider horizontal en móvil: muestra ~1.2 tarjetas (una completa y el asomo de la siguiente).
+   CSS sin capa para que gane sobre las utilidades grid de Tailwind. */
+@media (max-width: 639px) {
+  .m-slider {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 0.75rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .m-slider::-webkit-scrollbar { display: none; }
+  .m-slider > * {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+}

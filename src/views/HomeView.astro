@@ -105,7 +105,7 @@ const description = es
         </div>
         <a href={P.projects} class="inline-flex items-center gap-1 font-semibold text-greco-red">{es ? `Ver los ${projects.length} proyectos` : `See all ${projects.length} projects`}<Icon name="arrow" class="h-4 w-4" /></a>
       </div>
-      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="m-slider mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {featuredProjects.filter((p) => p.image).slice(0, 6).map((p) => <ProjectCard p={p} lang={lang} />)}
       </div>
     </div>
@@ -120,7 +120,7 @@ const description = es
         <div class="rule-red mt-4"></div>
         <p class="mt-5 text-lg text-muted">{es ? 'Hacemos proyectos, controles de obra, presupuestos y ejecución para plantas industriales, centros comerciales, hoteles, oficinas, condominios, bancos y casas.' : 'We provide design, site control, estimating and installation for industrial plants, shopping centers, hotels, offices, condos, banks and homes.'}</p>
       </div>
-      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="m-slider mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {topServices.map((s) => <ServiceCard s={s} lang={lang} />)}
       </div>
     </div>
@@ -151,7 +151,7 @@ const description = es
         <h2 class="mt-2 text-3xl font-bold md:text-4xl">{es ? 'Sectores que atendemos' : 'Sectors we serve'}</h2>
         <div class="rule-red mt-4"></div>
       </div>
-      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div class="m-slider mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {sectors.map((s) => (
           <article class="group relative overflow-hidden rounded-xl">
             <Image src={img(s.image)} alt="" widths={[400, 640]} sizes="(min-width: 1024px) 25vw, 50vw" class="aspect-[4/5] h-full w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -171,7 +171,7 @@ const description = es
         <p class="mt-5 text-slate-300">{es ? `${company.legalName} es una empresa acreditada y comprometida con la industria de la construcción, con base en Cancún desde ${company.foundingYear}.` : `${company.legalName} is an established construction engineering firm, based in Cancun since ${company.foundingYear}.`}</p>
         <a href={P.about} class="btn-outline mt-8">{es ? 'Conoce la empresa' : 'About the company'}</a>
       </div>
-      <ul class="grid gap-6 sm:grid-cols-2">
+      <ul class="m-slider grid gap-6 sm:grid-cols-2">
         {why.map((w) => (
           <li class="rounded-xl bg-white/5 p-6 ring-1 ring-white/10">
             <Icon name="check" class="h-6 w-6 text-red-300" />

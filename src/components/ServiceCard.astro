@@ -1,15 +1,25 @@
 ---
 import Icon from './Icon.astro';
+import ColorIcon from './ColorIcon.astro';
 import type { Service } from '../data/services';
 import { serviceHref } from '../i18n/routes';
 import { t, type Lang } from '../i18n/ui';
 interface Props { s: Service; lang: Lang; level?: 'h2' | 'h3' }
 const { s, lang, level = 'h3' } = Astro.props;
 const H = level;
+// Fondo suave por familia de servicio para que el ícono resalte
+const tint: Record<string, string> = {
+  bolt: 'from-amber-50 to-amber-100 ring-amber-200', tower: 'from-amber-50 to-amber-100 ring-amber-200',
+  doc: 'from-slate-50 to-slate-100 ring-slate-200', generator: 'from-lime-50 to-lime-100 ring-lime-200',
+  ground: 'from-indigo-50 to-indigo-100 ring-indigo-200', water: 'from-sky-50 to-sky-100 ring-sky-200',
+  pool: 'from-cyan-50 to-cyan-100 ring-cyan-200', drain: 'from-teal-50 to-teal-100 ring-teal-200',
+  flame: 'from-orange-50 to-orange-100 ring-orange-200', shield: 'from-rose-50 to-rose-100 ring-rose-200',
+  chip: 'from-violet-50 to-violet-100 ring-violet-200', blueprint: 'from-blue-50 to-blue-100 ring-blue-200',
+};
 ---
 <article class="group relative flex flex-col rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-navy-600 hover:shadow-lg">
-  <span class="flex h-12 w-12 items-center justify-center rounded-lg bg-sky-soft text-navy-800"><Icon name={s.icon} /></span>
-  <H class="mt-4 text-lg font-bold"><a href={serviceHref(s.id, lang)} class="after:absolute after:inset-0">{s.name[lang]}</a></H>
+  <span class={`flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br ring-1 ring-inset transition duration-300 group-hover:scale-105 group-hover:-rotate-3 ${tint[s.icon] ?? 'from-sky-50 to-sky-100 ring-sky-200'}`}><ColorIcon name={s.icon} class="h-14 w-14 drop-shadow-sm" /></span>
+  <H class="mt-5 text-lg font-bold"><a href={serviceHref(s.id, lang)} class="after:absolute after:inset-0">{s.name[lang]}</a></H>
   <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{s.short[lang]}</p>
   <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-greco-red">{t(lang, 'cta.more')}<Icon name="arrow" class="h-4 w-4 transition group-hover:translate-x-1" /></span>
 </article>

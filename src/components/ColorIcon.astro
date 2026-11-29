@@ -1,0 +1,6 @@
+---
+import { colorIcons } from '../data/colorIcons';
+interface Props { name: string; class?: string }
+const { name, class: cls = 'h-10 w-10' } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 32 32" aria-hidden="true" set:html={colorIcons[name] ?? ''} />
