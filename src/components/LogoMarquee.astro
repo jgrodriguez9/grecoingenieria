@@ -20,7 +20,7 @@ const items = brands.map((b) => ({ ...b, logo: logoOf(b.id) }));
         {items.map((b) => (
           <li class="flex h-14 w-44 shrink-0 items-center justify-center px-6">
             {b.logo
-              ? <Image src={b.logo} alt={copy === 0 ? b.name : ''} height={48} class="max-h-12 w-auto object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0" />
+              ? <Image src={b.logo} alt={copy === 0 ? b.name : ''} height={48} class="max-h-12 max-w-36 w-auto object-contain opacity-80 transition hover:opacity-100" />
               : <span class="whitespace-nowrap font-display text-xl font-bold tracking-tight text-navy-800/60">{b.name}</span>}
           </li>
         ))}
